@@ -23,6 +23,17 @@ const insertWorkMetadata = work => knex.transaction(trx => trx.raw(
       name: work.circle.name,
     }).toString().replace('insert', 'insert or ignore'),
 )
+  .then(() => {
+    if (!work.series || !work.series.id) return null
+
+    return trx.raw(
+      trx('t_series')
+        .insert({
+          id: work.series.id,
+          name: work.series.name,
+        }).toString().replace('insert', 'insert or ignore'),
+    )
+  })
   .then(() => trx('t_work')
     .insert({
       id: work.id,
@@ -32,6 +43,7 @@ const insertWorkMetadata = work => knex.transaction(trx => trx.raw(
       circle_id: work.circle.id,
       nsfw: work.nsfw,
       release: work.release,
+      series_id: work.series && work.series.id ? work.series.id : null,
 
       dl_count: work.dl_count,
       price: work.price,
@@ -86,6 +98,15 @@ const insertWorkMetadata = work => knex.transaction(trx => trx.raw(
  * @param {Object} work Work object.
  */
 const updateWorkMetadata = (work, options = {}) => knex.transaction(async (trx) => {
+  const seriesId = work.series && work.series.id ? work.series.id : null
+
+  if (seriesId) {
+    await trx.raw(
+      'INSERT OR IGNORE INTO t_series(id, name) VALUES (?, ?)',
+      [seriesId, work.series.name || '']
+    )
+  }
+
   await trx('t_work')
     .where('id', '=', work.id)
     .update({
@@ -96,6 +117,7 @@ const updateWorkMetadata = (work, options = {}) => knex.transaction(async (trx) 
       rate_average_2dp: work.rate_average_2dp,
       rate_count_detail: JSON.stringify(work.rate_count_detail),
       rank: work.rank ? JSON.stringify(work.rank) : null,
+      series_id: seriesId,
     });
 
   if (options.includeVA || options.refreshAll) {

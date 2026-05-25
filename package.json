@@ -1,6 +1,6 @@
 {
   "name": "kikoeru-express",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "description": "A self-hosted media server for listening to your DLsite voice works.",
   "homepage": "https://github.com/kikoeru-project/kikoeru-express",
   "repository": {
@@ -35,7 +35,7 @@
       "config/*",
       "sqlite/*"
     ],
-    "delay": "2500"
+    "delay": 2500
   },
   "scripts": {
     "start": "node --trace-warnings app.js",
